@@ -808,3 +808,47 @@ html.transp body::before{opacity:.85!important;background:radial-gradient(circle
 html.transp .btn,html.transp .pill,html.transp .addc,html.transp .wa,html.transp #mm,html.transp #dock,html.transp #dk,html.transp #dock .on,html.transp #dk .on,html.transp .side button,html.transp .sx,html.transp .feat button,html.transp .tile2 em,html.transp .feat,html.transp .tile2,html.transp .card,html.transp .pc,html.transp .top,html.transp .badge{background:rgba(255,255,255,.07)!important;backdrop-filter:blur(14px) saturate(1.6);border:1px solid rgba(255,255,255,.45)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 18px rgba(255,255,255,.08)!important;color:#fff!important}
 html.transp .pill.on,html.transp .side button.on,html.transp #dock .on,html.transp #dk .on{background:rgba(255,255,255,.26)!important}
 </style>
+<style id="anim">
+@media(prefers-reduced-motion:no-preference){
+/* 1 entrée en douceur */
+.hero2 .txt>*{animation:monte .9s cubic-bezier(.2,.8,.2,1) both}
+.hero2 .txt>:nth-child(2){animation-delay:.18s}.hero2 .txt>:nth-child(3){animation-delay:.36s}.hero2 .txt>:nth-child(4){animation-delay:.54s}
+@keyframes monte{from{opacity:0;transform:translateY(34px)}}
+/* 2 écouteurs flottants */
+.hero2 .art img{animation:flotte 6s ease-in-out infinite}
+@keyframes flotte{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.04)}}
+/* 3 lueur vivante */
+html body::before{animation:lueur 11s ease-in-out infinite alternate!important;inset:-15%!important}
+@keyframes lueur{0%{transform:translate(-6%,-4%) scale(1)}100%{transform:translate(8%,6%) scale(1.18)}}
+/* 6 reflet sur les boutons */
+.btn.g,.btn.p,.feat button{position:relative;overflow:hidden}
+.btn.g::after,.btn.p::after,.feat button::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);animation:reflet 3.5s ease-in-out infinite}
+@keyframes reflet{0%,55%{left:-60%}90%,100%{left:130%}}
+/* 5 apparition au défilement */
+.av{opacity:0;translate:0 46px;transition:opacity .8s,translate .8s cubic-bezier(.2,.8,.2,1)}.av.vu{opacity:1;translate:0 0}
+/* 4 éclairs et particules */
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.fx i{position:absolute;bottom:-8px;border-radius:50%;background:#fff;box-shadow:0 0 8px 3px var(--c2);animation:vole linear infinite}
+@keyframes vole{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(24px,-340px)}}
+.fx svg{position:absolute;width:34%;height:55%;fill:none;stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 6px var(--c2)) drop-shadow(0 0 14px var(--c1));opacity:0;animation:eclair 4.2s linear infinite}
+@keyframes eclair{0%,100%{opacity:0}3%{opacity:1}5%{opacity:.15}7%{opacity:.9}11%{opacity:0}}
+}
+</style>
+<script>
+(function(){
+if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+const art=document.querySelector(".hero2 .art");if(art){art.style.position=getComputedStyle(art).position==="static"?"relative":"";
+ const f=document.createElement("div");f.className="fx";f.setAttribute("aria-hidden","true");
+ let h="";for(let i=0;i<34;i++){const z=Math.random()*3+1.5;h+=`<i style="left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${4+Math.random()*5}s;animation-delay:${-Math.random()*8}s"></i>`}
+ const e=(st,d)=>`<svg viewBox="0 0 60 120" style="${st};animation-delay:${d}s"><path d="M38 2L22 40l14 4-20 34 10 3L8 118M36 44l16 16-4 10 10 14M20 78l-14 8"/></svg>`;
+ f.innerHTML=h+e("right:4%;top:12%",0)+e("left:2%;top:22%;transform:scaleX(-1)",2.1);art.append(f)}
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("vu");io.unobserve(x.target)}}),{threshold:.08});
+const voir=()=>document.querySelectorAll(".gc,.cat2,.feat,.h3x,#grid .pc,.strip>div,.faq details").forEach(el=>{if(!el.dataset.av){el.dataset.av=1;el.classList.add("av");io.observe(el)}});
+voir();new MutationObserver(voir).observe(document.body,{childList:true,subtree:true});
+/* les images défilent toutes seules toutes les 5 secondes ; pause quand le client touche */
+let pause=0;const stop=e=>{if(e.target.closest&&e.target.closest(".gx"))pause=Date.now()+8000};
+["touchstart","touchmove","pointerdown","wheel"].forEach(n=>document.addEventListener(n,stop,{passive:true}));
+setInterval(()=>{if(Date.now()<pause||document.hidden)return;document.querySelectorAll(".gx").forEach(g=>{const r=g.getBoundingClientRect(),c=g.querySelector(".gc");if(!c||r.bottom<0||r.top>innerHeight)return;
+ if(g.scrollLeft>=g.scrollWidth-g.clientWidth-5)g.scrollTo({left:0,behavior:"smooth"});else g.scrollBy({left:c.offsetWidth+18,behavior:"smooth"})})},5000);
+})();
+</script>
