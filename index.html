@@ -451,12 +451,13 @@ function violet(S){const m={"#2f7bff":"#6d4aff","#4fd1ff":"#d23bd0","#0f2350":"#
 function applyTheme(S){
   violet(S);
   const R=document.documentElement,ok=v=>/^#[0-9a-f]{6}$/i.test(v||"");
-  if(ok(S.couleur1))R.style.setProperty("--c1",S.couleur1);
-  if(ok(S.couleur2))R.style.setProperty("--c2",S.couleur2);
-  if(ok(S.couleur_fond)){let c=[1,3,5].map(i=>parseInt(S.couleur_fond.slice(i,i+2),16));
-    const l=.299*c[0]+.587*c[1]+.114*c[2];if(l>110)c=c.map(x=>Math.round(x*110/l));
-    R.style.setProperty("--fond","rgb("+c.join(",")+")")}
-  const n=+S.luminosite;R.style.filter=n&&n!==100?"brightness("+Math.min(140,Math.max(70,n))+"%)":"";
+  /* nuance : en dessous de 100 la couleur s'éclaircit, au-dessus elle fonce */
+  const n=Math.min(140,Math.max(70,+S.luminosite||100));
+  const nu=(h,k)=>{const to=n<100?255:0,t=(n<100?(100-n)/30:(n-100)/40)*k;return [1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-t)+to*t))};
+  if(ok(S.couleur1))R.style.setProperty("--c1","rgb("+nu(S.couleur1,.6).join(",")+")");
+  if(ok(S.couleur2))R.style.setProperty("--c2","rgb("+nu(S.couleur2,.6).join(",")+")");
+  if(ok(S.couleur_fond)){let c=nu(S.couleur_fond,.35);const l=.299*c[0]+.587*c[1]+.114*c[2];if(l>100)c=c.map(x=>Math.round(x*100/l));R.style.setProperty("--fond","rgb("+c.join(",")+")")}
+  R.style.filter="";
 }
 function applySettings(S){
   if(!S)return;
